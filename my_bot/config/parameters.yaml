@@ -1,0 +1,23 @@
+/**:
+    ros__parameters:
+        # Body params
+        body_length: 0.3
+        body_width: 0.18
+        body_height: 0.05
+        body_density: 7850.0
+
+        # Wheel params
+        wheel_radius: 0.04
+        wheel_width: 0.02
+        wheel_density: 900.0
+
+        # Kinematics and dynamics params
+        max_steering_angle: 0.8
+        max_steering_angular_velocity: 1.570796
+        max_steering_effort: 1.0
+        max_velocity: 2.0
+        max_effort: 10.0
+        emergency_distance: 1.5
+        avoid_distance: 4.0
+        steer_away_angle: 0.8
+        max_deceleration: 6.66

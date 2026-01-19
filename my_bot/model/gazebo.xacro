@@ -1,0 +1,93 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="gazebo">
+
+  <gazebo reference="body_link">
+    <mu1>0.0001</mu1>
+    <mu2>0.0001</mu2>
+  </gazebo>
+  <gazebo reference="front_right_wheel_link">
+    <mu1>100.0</mu1><mu2>100.0</mu2>
+  </gazebo>
+  <gazebo reference="front_left_wheel_link">
+    <mu1>100.0</mu1><mu2>100.0</mu2>
+  </gazebo>
+  <gazebo reference="rear_right_wheel_link">
+    <mu1>100.0</mu1><mu2>100.0</mu2>
+  </gazebo>
+  <gazebo reference="rear_left_wheel_link">
+    <mu1>100.0</mu1><mu2>100.0</mu2>
+  </gazebo>
+
+  <gazebo reference="front_frame">
+    <sensor name="front_lidar" type="gpu_lidar">
+        <always_on>true</always_on>
+        <update_rate>50</update_rate>
+        <visualize>true</visualize>
+
+        <ray>
+          <scan>
+              <horizontal>
+              <samples>360</samples>
+              <resolution>1</resolution>
+              <min_angle>-1.5708</min_angle>
+              <max_angle>3</max_angle>
+              </horizontal>
+          </scan>
+
+          <range>
+              <min>0.01</min>
+              <max>12.0</max>
+              <resolution>0.01</resolution>
+          </range>
+        </ray>
+
+        <topic>front_scan</topic>
+        <gz_frame_id>front_frame</gz_frame_id>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="rear_frame">
+    <sensor name="rear_lidar" type="gpu_lidar">
+        <always_on>true</always_on>
+        <update_rate>50</update_rate>
+        <visualize>true</visualize>
+
+        <ray>
+        <scan>
+            <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-4.71238</min_angle>
+            <max_angle>-0.2</max_angle>
+            </horizontal>
+        </scan>
+        <range>
+            <min>0.01</min>
+            <max>12.0</max>
+            <resolution>0.01</resolution>
+        </range>
+        </ray>
+
+        <topic>rear_scan</topic>
+        <gz_frame_id>rear_frame</gz_frame_id>
+    </sensor>
+  </gazebo>
+
+  <!-- Plugins -->
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>joint_states</topic>
+      <xacro:include filename="wheels.xacro"/>
+    </plugin>
+
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find my_bot)/config/gz_ros2_control.yaml</parameters>
+    </plugin>
+
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+  </gazebo>
+
+</robot>
+

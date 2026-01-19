@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="lidar">
+
+  <link name="front_frame">
+    <visual>
+      <geometry>
+        <cylinder radius="0.025" length="0.041"/>
+      </geometry>
+      <origin xyz="0 0 -0.0095" rpy="0 0 0"/>
+      <material name="red"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.0095" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.025" length="0.041"/></geometry>
+    </collision>
+    <xacro:inertial_cylinder mass="0.01" radius="0.025" length="0.041">
+      <origin xyz="0 0 -0.0095" rpy="0 0 0"/>
+    </xacro:inertial_cylinder>
+  </link>
+
+  <joint name="lidar_front_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="front_frame"/>
+    <origin xyz="1.52 0.45 0.38" rpy="0 0 0"/>
+  </joint>
+
+  <link name="rear_frame">
+    <visual>
+      <geometry>
+        <cylinder radius="0.025" length="0.041"/>
+      </geometry>
+      <origin xyz="0 0 -0.0095" rpy="0 0 0"/>
+      <material name="red"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.0095" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.025" length="0.041"/></geometry>
+    </collision>
+    <xacro:inertial_cylinder mass="0.01" radius="0.025" length="0.041">
+      <origin xyz="0 0 -0.0095" rpy="0 0 0"/>
+    </xacro:inertial_cylinder>
+  </link>
+
+  <joint name="lidar_rear_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="rear_frame"/>
+    <origin xyz="-0.39 -0.45 0.38" rpy="0 0 0"/>
+  </joint>
+
+</robot>

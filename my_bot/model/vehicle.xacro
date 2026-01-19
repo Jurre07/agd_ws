@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="my_bot">
+
+  <!-- Include arguments and inertia -->
+  <xacro:include filename="args.xacro"/>
+
+  <!-- Include other parts of the robot -->
+  <xacro:include filename="chassis.xacro"/>
+  <xacro:include filename="wheels.xacro"/>
+  <xacro:include filename="lidar.xacro"/>
+  
+  <xacro:include filename="gazebo.xacro"/>
+  <xacro:include filename="ros2_control.xacro"/>
+
+</robot>

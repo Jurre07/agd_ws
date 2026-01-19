@@ -1,0 +1,112 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="chassis">
+
+  <xacro:include filename="inertia_macro.xacro"/>
+
+  <link name="base_link"/>
+  
+  <!-- Body -->
+  <link name="body_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="1.75 0.78 0.3"/>
+      </geometry>
+      <material name="green"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="1.75 0.78 0.3"/>
+      </geometry>
+    </collision>
+    <xacro:inertial_box mass="25" x="1.75" y="0.78" z="0.3">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:inertial_box>
+  </link>
+
+  <joint name="body_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="body_link"/>
+    <origin xyz="0.565 0 0.455" rpy="0 0 0"/>
+  </joint>
+
+<!-- Front Bumper link -->
+  <link name="fb_link">
+    <visual>
+      <geometry>
+        <box size="0.185 0.95 0.05"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <material name="gray"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.185 0.95 0.05"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </geometry>
+    </collision>
+    <xacro:inertial_box mass="0.1" x="0.185" y="0.95" z="0.05">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:inertial_box>
+  </link>
+
+  <joint name="fb_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="fb_link"/>
+    <origin xyz="1.4525 0 0.325" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Rear Bumper link -->
+  <link name="rb_link">
+    <visual>
+      <geometry>
+        <box size="0.185 0.95 0.05"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <material name="gray"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.185 0.95 0.05"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </geometry>
+    </collision>
+    <xacro:inertial_box mass="0.1" x="0.185" y="0.95" z="0.05">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:inertial_box>
+  </link>
+
+  <joint name="rb_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="rb_link"/>
+    <origin xyz="-0.3225 0 0.325" rpy="0 0 0"/>
+  </joint>
+
+<!-- Side Bumper link -->
+  <link name="sb_link">
+    <visual>
+      <geometry>
+        <box size="0.5 0.95 0.05"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <material name="gray"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.5 0.95 0.05"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </geometry>
+    </collision>
+    <xacro:inertial_box mass="0.1" x="0.5" y="0.95" z="0.05">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:inertial_box>
+  </link>
+
+  <joint name="sb_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="sb_link"/>
+    <origin xyz="0.565 0 0.325" rpy="0 0 0"/>
+  </joint>
+
+</robot>

@@ -1,0 +1,154 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="wheels">
+
+  <xacro:include filename="inertia_macro.xacro"/>
+
+<!-- Front Left Wheel -->
+  <link name="front_left_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.570795 0 0"/>
+      <geometry><cylinder radius="0.2" length="0.1"/></geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0.0 0" rpy="1.570795 0 0"/>
+      <geometry><cylinder radius="0.2" length="0.1"/></geometry>
+    </collision>
+    <xacro:inertial_cylinder mass="2.0" radius="0.2" length="0.1">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:inertial_cylinder>
+  </link>
+
+  <joint name="front_left_wheel_joint" type="continuous">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="front_left_steering_link"/>
+    <child link="front_left_wheel_link"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="${max_effort}" velocity="${max_wheel_angular_velocity}"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <link name="front_left_steering_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.570795 0 0"/>
+      <geometry><cylinder radius="0.01" length="0.001"/></geometry>
+      <material name="wheel_material"><color rgba="0 0 0 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.570795 0 0"/>
+      <geometry><cylinder radius="0.01" length="0.001"/></geometry>
+    </collision>
+    <xacro:inertial_cylinder mass="2.0" radius="0.2" length="0.1">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:inertial_cylinder>
+  </link>
+
+  <joint name="front_left_steering_joint" type="revolute">
+    <origin xyz="1.13 0.3825 0.2" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="front_left_steering_link"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="${max_steering_effort}" lower="${-max_steering_angle}" upper="${max_steering_angle}" velocity="${max_steering_angular_velocity}"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+<!-- Front Right Wheel -->
+  <link name="front_right_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.570795 0 0"/>
+      <geometry><cylinder radius="0.2" length="0.1"/></geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.570795 0 0"/>
+      <geometry><cylinder radius="0.2" length="0.1"/></geometry>
+    </collision>
+    <xacro:inertial_cylinder mass="2.0" radius="0.2" length="0.1">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:inertial_cylinder>
+  </link>
+
+  <joint name="front_right_wheel_joint" type="continuous">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="front_right_steering_link"/>
+    <child link="front_right_wheel_link"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="${max_effort}" velocity="${max_wheel_angular_velocity}"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <link name="front_right_steering_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.570795 0 0"/>
+      <geometry><cylinder radius="0.01" length="0.001"/></geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.570795 0 0"/>
+      <geometry><cylinder radius="0.01" length="0.001"/></geometry>
+    </collision>
+    <xacro:inertial_cylinder mass="2.0" radius="0.2" length="0.1">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:inertial_cylinder>
+  </link>
+
+  <joint name="front_right_steering_joint" type="revolute">
+    <origin xyz="1.13 -0.3825 0.2" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="front_right_steering_link"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="${max_steering_effort}" lower="${-max_steering_angle}" upper="${max_steering_angle}" velocity="${max_steering_angular_velocity}"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+<!-- Rear Left Wheel -->
+  <link name="rear_left_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.570795 0 0"/>
+      <geometry><cylinder radius="0.2" length="0.1"/></geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.570795 0 0"/>
+      <geometry><cylinder radius="0.2" length="0.1"/></geometry>
+    </collision>
+    <xacro:inertial_cylinder mass="2.0" radius="0.2" length="0.1">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:inertial_cylinder>
+  </link>
+
+  <joint name="rear_left_wheel_joint" type="continuous">
+    <origin xyz="0 0.3825 0.2" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="rear_left_wheel_link"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="${max_effort}" velocity="${max_wheel_angular_velocity}"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+<!-- Rear Right Wheel -->
+  <link name="rear_right_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.570795 0 0"/>
+      <geometry><cylinder radius="0.2" length="0.1"/></geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.570795 0 0"/>
+      <geometry><cylinder radius="0.2" length="0.1"/></geometry>now
+    </collision>
+    <xacro:inertial_cylinder mass="2.0" radius="0.2" length="0.1">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:inertial_cylinder>
+  </link>
+
+  <joint name="rear_right_wheel_joint" type="continuous">
+    <origin xyz="0 -0.3825 0.2" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="rear_right_wheel_link"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="${max_effort}" velocity="${max_wheel_angular_velocity}"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+</robot>

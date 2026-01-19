@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="args">
+
+<!-- MATERIALS -->
+  <material name="gray">
+    <color rgba="0.70 0.75 0.80 1.0"/>
+  </material>
+
+  <material name="orange">
+      <color rgba="1 0.3 0.1 1"/>
+  </material>
+
+  <material name="blue">
+      <color rgba="0.2 0.2 1 1"/>
+  </material>
+
+  <material name="black">
+      <color rgba="0 0 0 1"/>
+  </material>
+
+  <material name="red">
+      <color rgba="1 0 0 1"/>
+  </material>
+
+  <material name="green">
+    <color rgba="0.0 0.3 0.0 1.0"/>
+  </material>
+
+<!-- Arguments -->
+  <xacro:arg name="body_length" default="1.75" />
+  <xacro:arg name="body_width" default="0.78" />
+  <xacro:arg name="body_height" default="0.3" />
+  <xacro:arg name="body_mass" default="100.0" />
+  <xacro:arg name="wheel_radius" default="0.2" />
+  <xacro:arg name="wheel_width" default="0.1" />
+  <xacro:arg name="wheel_mass" default="4.0" />
+  <xacro:arg name="max_steering_angle" default="0.785" />
+  <xacro:arg name="max_steering_angular_velocity" default="1.570796" />
+  <xacro:arg name="max_steering_effort" default="1.0" />
+  <xacro:arg name="max_velocity" default="1.0" />
+  <xacro:arg name="max_effort" default="10.0" />
+
+
+  <!-- Mathematical Constants -->
+  <xacro:property name="PI" value="3.14159265"/>
+
+  <!-- Vehicle Properties -->
+  <xacro:property name="body_length" value="$(arg body_length)"/>
+  <xacro:property name="body_width" value="$(arg body_width)"/>
+  <xacro:property name="body_height" value="$(arg body_height)"/>
+  <xacro:property name="body_mass" value="$(arg body_mass)"/>
+  <xacro:property name="wheel_radius" value="$(arg wheel_radius)"/>
+  <xacro:property name="wheel_width" value="$(arg wheel_width)"/>
+  <xacro:property name="wheel_mass" value="$(arg wheel_mass)"/>
+  <xacro:property name="max_steering_angle" value="$(arg max_steering_angle)"/>
+  <xacro:property name="max_steering_angular_velocity" value="$(arg max_steering_angular_velocity)"/>
+  <xacro:property name="max_steering_effort" value="$(arg max_steering_effort)"/>
+  <xacro:property name="max_velocity" value="$(arg max_velocity)"/>
+  <xacro:property name="max_effort" value="$(arg max_effort)"/>
+
+  <xacro:property name="body_inertia_x" value="${1.0/12.0 * body_mass * (body_height*body_height + body_width*body_width)}"/>
+  <xacro:property name="body_inertia_y" value="${1.0/12.0 * body_mass * (body_length*body_length + body_height*body_height)}"/>
+  <xacro:property name="body_inertia_z" value="${1.0/12.0 * body_mass * (body_length*body_length + body_width*body_width)}"/>
+  <xacro:property name="wheel_separation" value="${body_width + wheel_width}"/>
+  <xacro:property name="wheel_offset" value="${body_length/2 - wheel_radius}"/>
+  <xacro:property name="wheel_inertia_x" value="${1.0/12.0 * wheel_mass * (3*wheel_radius*wheel_radius + wheel_width*wheel_width)}"/>
+  <xacro:property name="wheel_inertia_y" value="${1.0/12.0 * wheel_mass * (3*wheel_radius*wheel_radius + wheel_width*wheel_width)}"/>
+  <xacro:property name="wheel_inertia_z" value="${1.0/2.0 * wheel_mass * wheel_radius * wheel_radius}"/>
+  <xacro:property name="max_wheel_angular_velocity" value="${max_velocity / wheel_radius}"/>
+
+</robot>
