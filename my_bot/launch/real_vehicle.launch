@@ -1,0 +1,50 @@
+from launch import LaunchDescription
+from launch_ros.actions import Node
+
+def generate_launch_description():
+
+    # ------------------ Input Controller ------------------
+    input_controller = Node(
+        package='agd_input_controller',      # <-- adjust to your package name
+        executable='input_controller',
+        name='input_controller',
+        output='screen',
+        parameters=[{
+            'i2c_device': '/dev/i2c-1',
+            'adc_address': 0x48,
+            'channel_steering': 0,
+            'channel_velocity': 1,
+            'max_steering': 1.0,
+            'max_velocity': 1.0,
+        }]
+    )
+
+    # ------------------ Vehicle Controller ------------------
+    vehicle_controller = Node(
+        package='agd_vehicle_controller',   # <-- your existing vehicle controller package
+        executable='vehicle_controller',
+        name='vehicle_controller',
+        output='screen'
+    )
+
+    # ------------------ Output Controller ------------------
+    output_controller = Node(
+        package='agd_output_controller',    # <-- adjust to your package name
+        executable='output_controller',
+        name='output_controller',
+        output='screen',
+        parameters=[{
+            'steering_topic': 'steering_angle',
+            'velocity_topic': 'velocity',
+            'gpio_chip': 'gpiochip0',
+            'enable_gpio_line': 17,
+            'max_steering': 1.0,
+            'max_velocity': 1.0,
+        }]
+    )
+
+    return LaunchDescription([
+        input_controller,
+        vehicle_controller,
+        output_controller,
+    ])

@@ -1,156 +1,114 @@
 #include "input_controller.hpp"
+
+#include <fcntl.h>
+#include <unistd.h>
+#include <sys/ioctl.h>
+#include <linux/i2c-dev.h>
 #include <algorithm>
-#include <chrono>
+#include <stdexcept>
 
-using std::placeholders::_1;
+// ADS1115 registers
+static constexpr uint8_t REG_CONVERSION = 0x00;
+static constexpr uint8_t REG_CONFIG     = 0x01;
 
-InputController::InputController(const double timer_period)
-: Node("input_controller"),
-  max_steering_angle_(0.8),
-  max_velocity_(1.0),
-  emergency_distance_(1.5),
-  avoid_distance_(4.0),
-  steer_away_angle_(0.8),
-  max_deceleration_(6.66),
-  steering_angle_(0.0),
-  velocity_(0.0),
-  front_min_distance_(std::numeric_limits<double>::infinity()),
-  rear_min_distance_(std::numeric_limits<double>::infinity()),
-  front_obstacle_angle_(0.0),
-  rear_obstacle_angle_(0.0)
+// ±6.144V range
+static constexpr uint16_t PGA_6_144V = 0x0000;
+
+// 128 SPS, single-shot
+static constexpr uint16_t BASE_CONFIG =
+    0x8000 |
+    0x0100 |
+    0x0080 |
+    PGA_6_144V |
+    0x0003;
+
+InputController::InputController()
+: Node("input_controller"), i2c_fd_(-1)
 {
-    // Load all parameters from YAML
-    max_steering_angle_ = declare_parameter("max_steering_angle", 0.8);
-    max_velocity_       = declare_parameter("max_velocity", 2.0);
-    emergency_distance_ = declare_parameter("emergency_distance", 1.5);
-    avoid_distance_     = declare_parameter("avoid_distance", 4.0);
-    steer_away_angle_   = declare_parameter("steer_away_angle", 0.8);
-    max_deceleration_   = declare_parameter("max_deceleration", 6.66);
+  declare_parameter("i2c_device", "/dev/i2c-1");
+  declare_parameter("adc_address", 0x48);
+  declare_parameter("channel_steering", 0);
+  declare_parameter("channel_velocity", 1);
+  declare_parameter("max_steering", 1.0);
+  declare_parameter("max_velocity", 1.0);
 
-    joy_subscriber_ = create_subscription<sensor_msgs::msg::Joy>(
-        "joy", 10, std::bind(&InputController::listener_callback, this, _1));
+  std::string i2c_device;
+  get_parameter("i2c_device", i2c_device);
+  get_parameter("adc_address", adc_address_);
+  get_parameter("channel_steering", channel_steering_);
+  get_parameter("channel_velocity", channel_velocity_);
+  get_parameter("max_steering", max_steering_);
+  get_parameter("max_velocity", max_velocity_);
 
-    front_lidar_subscriber_ = create_subscription<sensor_msgs::msg::LaserScan>(
-        "front_scan", 10, std::bind(&InputController::lidar_callback, this, _1));
+  i2c_fd_ = open(i2c_device.c_str(), O_RDWR);
+  if (i2c_fd_ < 0)
+    throw std::runtime_error("Failed to open I2C device");
 
-    rear_lidar_subscriber_ = create_subscription<sensor_msgs::msg::LaserScan>(
-        "rear_scan", 10, std::bind(&InputController::lidar_callback, this, _1));
+  if (ioctl(i2c_fd_, I2C_SLAVE, adc_address_) < 0)
+    throw std::runtime_error("Failed to set ADS1115 address");
 
-    steering_angle_publisher_ =
-        create_publisher<std_msgs::msg::Float64>("steering_angle", 10);
+  steering_pub_ = create_publisher<std_msgs::msg::Float64>("steering_angle", 10);
+  velocity_pub_ = create_publisher<std_msgs::msg::Float64>("velocity", 10);
 
-    velocity_publisher_ =
-        create_publisher<std_msgs::msg::Float64>("velocity", 10);
-
-    timer_ = create_wall_timer(
-        std::chrono::duration<double>(timer_period),
-        std::bind(&InputController::timer_callback, this));
-
-    RCLCPP_INFO(get_logger(), "Input controller with hard emergency stop started");
+  timer_ = create_wall_timer(
+    std::chrono::milliseconds(20),
+    std::bind(&InputController::update, this));
 }
 
-void InputController::listener_callback(const sensor_msgs::msg::Joy::SharedPtr msg)
+InputController::~InputController()
 {
-    steering_angle_ = msg->axes[0] * max_steering_angle_;
-    velocity_ = msg->axes[3] * max_velocity_;
+  if (i2c_fd_ >= 0)
+    close(i2c_fd_);
 }
 
-void InputController::lidar_callback(const sensor_msgs::msg::LaserScan::SharedPtr msg)
+void InputController::write_config(uint16_t config)
 {
-    bool is_front = msg->header.frame_id.find("front") != std::string::npos;
-
-    double min_distance = std::numeric_limits<double>::infinity();
-    double angle_bias = 0.0;
-
-    for (size_t i = 0; i < msg->ranges.size(); ++i)
-    {
-        double r = msg->ranges[i];
-        if (!std::isfinite(r)) continue;
-
-        double angle = msg->angle_min + i * msg->angle_increment;
-        if (std::abs(angle) > M_PI / 2.0) continue;
-
-        if (r < min_distance)
-        {
-            min_distance = r;
-            angle_bias = angle;
-        }
-    }
-
-    if (is_front)
-    {
-        front_min_distance_ = min_distance;
-        front_obstacle_angle_ = angle_bias;
-    }
-    else
-    {
-        rear_min_distance_ = min_distance;
-        rear_obstacle_angle_ = angle_bias;
-    }
+  uint8_t buf[3];
+  buf[0] = REG_CONFIG;
+  buf[1] = config >> 8;
+  buf[2] = config & 0xFF;
+  write(i2c_fd_, buf, 3);
 }
 
-double InputController::apply_braking(
-    double current, double target, double max_decel, double dt)
+int16_t InputController::read_adc(uint8_t channel)
 {
-    double diff = target - current;
-    double max_change = max_decel * dt;
-    diff = std::clamp(diff, -max_change, max_change);
-    return current + diff;
+  uint16_t mux = 0x4000 + (channel << 12);
+  write_config(BASE_CONFIG | mux);
+
+  usleep(8000);
+
+  uint8_t reg = REG_CONVERSION;
+  write(i2c_fd_, &reg, 1);
+
+  uint8_t data[2];
+  read(i2c_fd_, data, 2);
+
+  return (data[0] << 8) | data[1];
 }
 
-void InputController::timer_callback()
+void InputController::update()
 {
-    const bool emergency_stop =
-        (front_min_distance_ < emergency_distance_) ||
-        (rear_min_distance_ < emergency_distance_);
+  constexpr double ADC_FS = 32768.0;
 
-    double final_velocity = 0.0;
-    double final_steering = steering_angle_;
+  int16_t raw_steer = read_adc(channel_steering_);
+  int16_t raw_vel   = read_adc(channel_velocity_);
 
-    // HARD SAFETY OVERRIDE
-    if (emergency_stop)
-    {
-        final_velocity = 0.0;
-    }
-    else
-    {
-        final_velocity = velocity_;
+  double v_steer = (raw_steer / ADC_FS) * 6.144;
+  double v_vel   = (raw_vel   / ADC_FS) * 6.144;
 
-    // Front avoidance (steering only)
-        if (front_min_distance_ < avoid_distance_)
-        {
-            double factor = (avoid_distance_ - front_min_distance_) / avoid_distance_;
-            final_steering +=
-                (front_obstacle_angle_ >= 0 ? -1 : 1) *
-                steer_away_angle_ * factor;
-        }
+  // Steering: 0–3.3 V → -max..+max
+  double steering =
+    std::clamp((v_steer - 1.65) / 1.65, -1.0, 1.0) * max_steering_;
 
-    // Rear avoidance (only if reversing)
-        if (rear_min_distance_ < avoid_distance_ && velocity_ < 0.0)
-        {
-            double factor = (avoid_distance_ - rear_min_distance_) / avoid_distance_;
-            final_steering +=
-                (rear_obstacle_angle_ >= 0 ? -1 : 1) *
-                steer_away_angle_ * factor;
-        }
-    }
+  // Velocity: 0–5 V → 0..max
+  double velocity =
+    std::clamp(v_vel / 5.0, 0.0, 1.0) * max_velocity_;
 
-    final_steering =
-        std::clamp(final_steering, -max_steering_angle_, max_steering_angle_);
+  std_msgs::msg::Float64 steer_msg;
+  steer_msg.data = steering;
+  steering_pub_->publish(steer_msg);
 
-    std_msgs::msg::Float64 steer_msg;
-    steer_msg.data = final_steering;
-    steering_angle_publisher_->publish(steer_msg);
-
-    std_msgs::msg::Float64 vel_msg;
-    vel_msg.data = final_velocity;
-    velocity_publisher_->publish(vel_msg);
-}
-
-int main(int argc, char **argv)
-{
-    rclcpp::init(argc, argv);
-    rclcpp::spin(std::make_shared<InputController>());
-    rclcpp::shutdown();
-    return 0;
+  std_msgs::msg::Float64 vel_msg;
+  vel_msg.data = velocity;
+  velocity_pub_->publish(vel_msg);
 }

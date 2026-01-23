@@ -1,53 +1,32 @@
-#ifndef INPUT_HPP
-#define INPUT_HPP
+#pragma once
 
-#include <cmath>
-#include <limits>
-
-#include "rclcpp/rclcpp.hpp"
-#include "sensor_msgs/msg/joy.hpp"
-#include "sensor_msgs/msg/laser_scan.hpp"
-#include "std_msgs/msg/float64.hpp"
+#include <rclcpp/rclcpp.hpp>
+#include <std_msgs/msg/float64.hpp>
+#include <cstdint>
+#include <string>
 
 class InputController : public rclcpp::Node
 {
 public:
-    explicit InputController(const double timer_period = 0.02);
+  InputController();
+  ~InputController();
 
 private:
-    // Callbacks
-    void listener_callback(const sensor_msgs::msg::Joy::SharedPtr msg);
-    void lidar_callback(const sensor_msgs::msg::LaserScan::SharedPtr msg);
-    void timer_callback();
+  void update();
 
-    // Ros interfaces
-    rclcpp::Subscription<sensor_msgs::msg::Joy>::SharedPtr joy_subscriber_;
-    rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr front_lidar_subscriber_;
-    rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr rear_lidar_subscriber_;
+  int16_t read_adc(uint8_t channel);
+  void write_config(uint16_t config);
 
-    rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr steering_angle_publisher_;
-    rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr velocity_publisher_;
+  int i2c_fd_;
 
-    rclcpp::TimerBase::SharedPtr timer_;
+  uint8_t adc_address_;
+  uint8_t channel_steering_;
+  uint8_t channel_velocity_;
 
-    // Parameters
-    double max_steering_angle_;
-    double max_velocity_;
-    double emergency_distance_;
-    double avoid_distance_;
-    double steer_away_angle_;
-    double max_deceleration_;
-    double control_period_;
+  double max_steering_;
+  double max_velocity_;
 
-    double steering_angle_;
-    double velocity_;
-    double front_min_distance_;
-    double rear_min_distance_;
-    double front_obstacle_angle_;
-    double rear_obstacle_angle_;
-
-    // --- Helpers ---
-    double apply_braking(double current, double target, double max_decel, double dt);
+  rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr steering_pub_;
+  rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr velocity_pub_;
+  rclcpp::TimerBase::SharedPtr timer_;
 };
-
-#endif  // INPUT_HPP
