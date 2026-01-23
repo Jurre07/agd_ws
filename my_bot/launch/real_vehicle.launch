@@ -3,9 +3,8 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
 
-    # ------------------ Input Controller ------------------
     input_controller = Node(
-        package='agd_input_controller',      # <-- adjust to your package name
+        package='my_bot',     
         executable='input_controller',
         name='input_controller',
         output='screen',
@@ -19,7 +18,6 @@ def generate_launch_description():
         }]
     )
 
-    # ------------------ Vehicle Controller ------------------
     vehicle_controller = Node(
         package='agd_vehicle_controller',   # <-- your existing vehicle controller package
         executable='vehicle_controller',
@@ -27,9 +25,8 @@ def generate_launch_description():
         output='screen'
     )
 
-    # ------------------ Output Controller ------------------
     output_controller = Node(
-        package='agd_output_controller',    # <-- adjust to your package name
+        package='my_bot',    
         executable='output_controller',
         name='output_controller',
         output='screen',
